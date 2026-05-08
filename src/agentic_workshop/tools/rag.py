@@ -21,7 +21,7 @@ def ingest_corpus(corpus_dir: Path, database_path: Path | None = None) -> dict[s
 
     if _use_advanced:
         try:
-            from .rag_advanced import ingest_corpus as ingest_corpus_advanced
+            from .rag_advanced_custom import ingest_corpus as ingest_corpus_advanced
 
             return ingest_corpus_advanced(corpus_dir, database_path)
         except Exception as error:
@@ -43,7 +43,7 @@ def search_corpus(query: str, database_path: Path | None = None, limit: int = 3)
 
     if _use_advanced:
         try:
-            from .rag_advanced import search_corpus as search_corpus_advanced
+            from .rag_advanced_custom import search_corpus as search_corpus_advanced
 
             return search_corpus_advanced(query, database_path, limit)
         except Exception as error:
