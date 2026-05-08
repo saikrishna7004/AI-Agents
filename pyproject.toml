@@ -23,6 +23,7 @@ dependencies = [
   "python-telegram-bot>=21.0",
   "requests>=2.32",
   "sentence-transformers>=3.0",
+  "faiss-cpu>=1.13.2",
 ]
 
 [project.scripts]

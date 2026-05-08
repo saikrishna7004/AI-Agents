@@ -12,9 +12,29 @@ from .tools.sheets import append_dict_row
 
 
 def _tool_result(value: Any) -> str:
+    print(value)
     if isinstance(value, str):
         return value
-    return json.dumps(value, ensure_ascii=False, indent=2)[:4000]
+
+    def _normalize(item: Any) -> Any:
+        if isinstance(item, dict):
+            return {str(key): _normalize(val) for key, val in item.items()}
+        if isinstance(item, list):
+            return [_normalize(val) for val in item]
+        if isinstance(item, tuple):
+            return [_normalize(val) for val in item]
+        if isinstance(item, set):
+            return [_normalize(val) for val in item]
+        if hasattr(item, "item") and callable(getattr(item, "item")):
+            try:
+                return item.item()
+            except Exception:
+                pass
+        if hasattr(item, "__dict__") and not isinstance(item, type):
+            return _normalize(vars(item))
+        return item
+
+    return json.dumps(_normalize(value), ensure_ascii=False, indent=2, default=str)[:4000]
 
 
 def _extract_answer(content: Any) -> str:
@@ -34,7 +54,13 @@ def get_tools(settings: Settings) -> list[Callable[..., Any]]:
 
     @lc_tool
     def search_tool(query: str) -> str:
-        """Search local RAG corpus for relevant passages."""
+        """
+        Search local RAG corpus for relevant passages. 
+        REMEMBER, THIS IS ONLY FOR SEARCHING POLICIES, RULES, INFO ABOUT a company called Fresh Prints. 
+        Do not support for searching anything else other than these. Please don't hallucinate, if you don't know something, 
+        or you are not soo confident on the result, just do tell that you are not confident or you dont know directly instead of 
+        faking or hallucinating. NO HALLUCINATION AT ALL.
+        """
         print(f"[Tool] search_tool called with: {query}")
         result = _tool_result(search_corpus(query, settings.rag_db_path, 3))
         print(f"[Tool] search_tool result: {result[:200]}...")

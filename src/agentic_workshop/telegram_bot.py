@@ -1,10 +1,12 @@
 from __future__ import annotations
 
 import asyncio
+import html
 import json
+import re
 
 from telegram import Update
-from telegram.constants import ChatAction
+from telegram.constants import ChatAction, ParseMode
 from telegram.ext import Application, ApplicationBuilder, CommandHandler, ContextTypes, MessageHandler, filters
 
 from .agent import run_agent
@@ -15,12 +17,31 @@ def _chunk_text(text: str, size: int = 3800) -> list[str]:
     return [text[index : index + size] for index in range(0, len(text), size)] or [""]
 
 
+def _render_markdownish_html(text: str) -> str:
+    """Convert the small markdown subset produced by the agent into Telegram-safe HTML."""
+
+    bold_spans: list[str] = []
+
+    def _bold_replacement(match: re.Match[str]) -> str:
+        bold_spans.append(html.escape(match.group(1)))
+        return f"@@BOLD_{len(bold_spans) - 1}@@"
+
+    text = re.sub(r"\*\*(.+?)\*\*", _bold_replacement, text)
+    text = re.sub(r"(?m)^\*\s+", "• ", text)
+    escaped = html.escape(text)
+
+    for index, span in enumerate(bold_spans):
+        escaped = escaped.replace(f"@@BOLD_{index}@@", f"<b>{span}</b>")
+
+    return escaped
+
+
 async def _reply(update: Update, text: str) -> None:
     message = update.effective_message
     if message is None:
         return
     for chunk in _chunk_text(text):
-        await message.reply_text(chunk)
+        await message.reply_text(_render_markdownish_html(chunk), parse_mode=ParseMode.HTML)
 
 
 def build_application(settings: Settings) -> Application:
