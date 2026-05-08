@@ -8,7 +8,7 @@ from langchain_core.messages import HumanMessage
 
 from .agent_tools import get_tools
 from .config import Settings
-from .database import log_workflow_run
+from .database import log_agent_run
 from .llm import GeminiError, _model
 from langchain.agents import create_agent
 
@@ -57,5 +57,5 @@ def run_agent(settings: Settings, user_prompt: str, max_steps: int = 4) -> Agent
 
     print(f"[Agent] Reply: {answer[:100]}..." if len(answer) > 100 else f"[Agent] Reply: {answer}")
     answer_str = _extract_answer(answer) if not isinstance(answer, str) else answer
-    log_workflow_run(settings.database_path, "agent", user_prompt, answer_str)
+    log_agent_run(settings.database_path, settings.primary_model, user_prompt, answer_str)
     return AgentOutcome(answer=answer_str, trace=[])

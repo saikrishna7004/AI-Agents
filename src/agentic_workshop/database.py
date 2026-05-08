@@ -38,6 +38,17 @@ def init_db(database_path: Path) -> None:
             )
             """
         )
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS agent_runs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                created_at TEXT NOT NULL,
+                model_name TEXT NOT NULL,
+                input_text TEXT NOT NULL,
+                output_text TEXT NOT NULL
+            )
+            """
+        )
 
 
 def log_event(database_path: Path, category: str, detail: str) -> None:
@@ -52,23 +63,27 @@ def log_event(database_path: Path, category: str, detail: str) -> None:
         )
 
 
-def log_workflow_run(database_path: Path, workflow_name: str, input_text: str, output_text: str) -> None:
-    """Store a workflow invocation and its final output."""
+def log_agent_run(database_path: Path, model_name: str, input_text: str, output_text: str) -> None:
+    """Store an agent turn so recent history can be reused as memory."""
 
     init_db(database_path)
     created_at = datetime.now(timezone.utc).isoformat()
-    print(output_text)
-    if isinstance(output_text, list):
-        output_text = " ".join(str(item) for item in output_text)
-    else:
-        output_text = str(output_text)
-    
     with _connect(database_path) as connection:
         connection.execute(
-            "INSERT INTO workflow_runs (created_at, workflow_name, input_text, output_text) VALUES (?, ?, ?, ?)",
-            (created_at, workflow_name, input_text, output_text),
+            "INSERT INTO agent_runs (created_at, model_name, input_text, output_text) VALUES (?, ?, ?, ?)",
+            (created_at, model_name, input_text, output_text),
         )
 
+def recent_agent_runs(database_path: Path, limit: int = 5) -> list[dict[str, Any]]:
+    """Return the most recent agent runs."""
+
+    init_db(database_path)
+    with _connect(database_path) as connection:
+        rows = connection.execute(
+            "SELECT created_at, model_name, input_text, output_text FROM agent_runs ORDER BY id DESC LIMIT ?",
+            (limit,),
+        ).fetchall()
+    return [dict(row) for row in rows]
 
 def recent_events(database_path: Path, limit: int = 10) -> list[dict[str, Any]]:
     """Return the most recent event rows."""

@@ -6,6 +6,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
+from .database import recent_agent_runs, recent_events
 from .tools.rag import ingest_corpus, search_corpus
 
 
@@ -67,6 +68,19 @@ def rag_summarize(query: str, limit: int = 3) -> str:
 
     summary = "\n\n".join(texts)
     return json.dumps({"query": query, "summary": summary}, ensure_ascii=False, indent=2)
+
+
+@mcp.tool()
+def db_recent_agent_runs(limit: int = 5) -> list[dict[str, Any]]:
+    """Read the most recent agent runs from SQLite."""
+
+    return _normalize(recent_agent_runs(DEFAULT_DATABASE_PATH, limit=limit))
+
+@mcp.tool()
+def db_recent_events(limit: int = 10) -> list[dict[str, Any]]:
+    """Read the most recent events from SQLite."""
+
+    return _normalize(recent_events(DEFAULT_DATABASE_PATH, limit=limit))
 
 
 def main() -> None:

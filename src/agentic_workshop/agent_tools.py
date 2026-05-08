@@ -6,6 +6,7 @@ from typing import Any, Callable
 from langchain.tools import tool as lc_tool
 
 from .config import Settings
+from .database import recent_agent_runs, recent_events
 from .tools.gmail import send_email
 from .tools.rag import search_corpus
 from .tools.sheets import append_dict_row
@@ -82,4 +83,26 @@ def get_tools(settings: Settings) -> list[Callable[..., Any]]:
         print(f"[Tool] sheet_append_tool result: {result}")
         return result
 
-    return [search_tool, send_email_tool, sheet_append_tool]
+    @lc_tool
+    def db_recent_agent_runs_tool(limit: int = 5) -> str:
+        """Read the most recent agent runs from the SQLite database."""
+        print(f"[Tool] db_recent_agent_runs_tool called: limit={limit}")
+        result = _tool_result(recent_agent_runs(settings.database_path, limit=limit))
+        print(f"[Tool] db_recent_agent_runs_tool result: {result}")
+        return result
+
+    @lc_tool
+    def db_recent_events_tool(limit: int = 10) -> str:
+        """Read the most recent event records from the SQLite database."""
+        print(f"[Tool] db_recent_events_tool called: limit={limit}")
+        result = _tool_result(recent_events(settings.database_path, limit=limit))
+        print(f"[Tool] db_recent_events_tool result: {result}")
+        return result
+
+    return [
+        search_tool,
+        send_email_tool,
+        sheet_append_tool,
+        db_recent_agent_runs_tool,
+        db_recent_events_tool,
+    ]
