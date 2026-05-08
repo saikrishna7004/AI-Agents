@@ -19,6 +19,7 @@ dependencies = [
   "openpyxl>=3.1",
   "pydantic>=2.7",
   "pydantic-settings>=2.3",
+  "mcp>=1.0",
   "pymupdf>=1.24",
   "python-telegram-bot>=21.0",
   "requests>=2.32",
@@ -28,6 +29,7 @@ dependencies = [
 
 [project.scripts]
 agentic-bot = "agentic_workshop.main:main"
+agentic-rag-mcp = "agentic_workshop.mcp_rag_server:main"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
