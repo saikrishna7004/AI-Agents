@@ -10,6 +10,7 @@ from .agent_tools import get_tools
 from .config import Settings
 from .database import log_workflow_run
 from .llm import GeminiError, _model
+from langchain.agents import create_agent
 
 @dataclass(slots=True)
 class AgentOutcome:
@@ -35,17 +36,9 @@ def run_agent(settings: Settings, user_prompt: str, max_steps: int = 4) -> Agent
     if not settings.gemini_api_key:
         raise GeminiError("GEMINI_API_KEY is missing.")
 
-    try:
-        from langchain.agents import create_agent
-        from langchain.tools import tool as lc_tool
-    except Exception as e:
-        raise ImportError("langchain.agents.create_agent is required — install a compatible langchain version") from e
-
     model_obj = _model(settings.gemini_api_key, settings.primary_model, 0.2)
 
-    sub_agent = create_agent(model=model_obj, tools=get_tools(settings, None)[1:2], prompt="You are a research assistant. Find and summarize information.")
-
-    tools = get_tools(settings, sub_agent)
+    tools = get_tools(settings)
     main_agent = create_agent(model=model_obj, tools=tools, system_prompt="You are a concise assistant that may call tools.")
 
     print(f"[Agent] Invoking main agent with tools:", tools)

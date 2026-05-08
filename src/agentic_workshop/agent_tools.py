@@ -29,7 +29,7 @@ def _extract_answer(content: Any) -> str:
     return str(content)
 
 
-def get_tools(settings: Settings, sub_agent: Any) -> list[Callable[..., Any]]:
+def get_tools(settings: Settings) -> list[Callable[..., Any]]:
     """Return all agent tools in one place."""
 
     @lc_tool
@@ -56,21 +56,4 @@ def get_tools(settings: Settings, sub_agent: Any) -> list[Callable[..., Any]]:
         print(f"[Tool] sheet_append_tool result: {result}")
         return result
 
-    @lc_tool
-    def research_tool(query: str) -> str:
-        """Useful for when you need to research a topic."""
-        print(f"[Tool] research_tool called with: {query}")
-        result = sub_agent.invoke({"messages": [("user", query)]})
-        if isinstance(result, dict):
-            msgs = result.get("messages", [])
-            if msgs:
-                content = getattr(msgs[-1], "content", None)
-                if content is not None:
-                    answer = _extract_answer(content)
-                    print(f"[Tool] research_tool result: {answer[:200]}...")
-                    return answer
-        res = str(result)
-        print(f"[Tool] research_tool result: {res[:200]}...")
-        return res
-
-    return [research_tool, search_tool, send_email_tool, sheet_append_tool]
+    return [search_tool, send_email_tool, sheet_append_tool]
