@@ -13,7 +13,6 @@ class Settings(BaseSettings):
     gemini_api_key: str = Field(default="", alias="GEMINI_API_KEY")
     telegram_bot_token: str = Field(default="", alias="TELEGRAM_BOT_TOKEN")
     primary_model: str = Field(default="gemini-2.0-flash", alias="PRIMARY_MODEL")
-    peer_model: str = Field(default="gemini-2.0-flash-lite", alias="PEER_MODEL")
     gmail_address: str = Field(default="", alias="GMAIL_ADDRESS")
     gmail_app_password: str = Field(default="", alias="GMAIL_APP_PASSWORD")
     workbook_path: Path = Field(default=Path("data/workbook.xlsx"), alias="WORKBOOK_PATH")

@@ -11,6 +11,8 @@ requires-python = ">=3.11"
 dependencies = [
   "langchain-core>=0.3",
   "langchain-google-genai>=2.0",
+  "langchain-community>=0.2",
+  "langchain-text-splitters>=0.2",
   "langgraph>=0.2",
   "llama-index-core>=0.10",
   "llama-index-embeddings-huggingface>=0.2",
@@ -22,8 +24,10 @@ dependencies = [
   "mcp>=1.0",
   "pymupdf>=1.24",
   "python-telegram-bot>=21.0",
+  "python-dotenv>=1.0",
   "requests>=2.32",
   "sentence-transformers>=3.0",
+  "numpy>=1.24",
   "faiss-cpu>=1.13.2",
 ]
 

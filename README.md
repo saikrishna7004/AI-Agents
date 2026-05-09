@@ -80,7 +80,6 @@ agentic-bot ask "Summarize the latest unread email and draft a reply"
 ## Optional environment variables
 
 - `PRIMARY_MODEL`
-- `PEER_MODEL`
 - `GMAIL_ADDRESS`
 - `GMAIL_APP_PASSWORD`
 - `WORKBOOK_PATH`
