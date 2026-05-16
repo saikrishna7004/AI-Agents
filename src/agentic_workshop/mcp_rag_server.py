@@ -6,6 +6,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
+
 from .database import recent_agent_runs, recent_events
 from .tools.rag import ingest_corpus, search_corpus
 
